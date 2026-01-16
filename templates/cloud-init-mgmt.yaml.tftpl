@@ -1,0 +1,199 @@
+#cloud-config
+hostname: ${hostname}
+fqdn: ${fqdn}
+manage_etc_hosts: false
+package_update: true
+packages:
+  - podman
+  - uidmap
+  - containernetworking-plugins
+  - golang-go
+write_files:
+  - path: /etc/choria/broker/broker.conf
+    encoding: b64
+    content: ${broker_conf_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/choria/credentials/broker/broker.seed
+    encoding: b64
+    content: ${broker_seed_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/choria/credentials/broker/broker.jwt
+    encoding: b64
+    content: ${broker_jwt_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/choria/credentials/broker/private.key
+    encoding: b64
+    content: ${broker_private_key_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/choria/credentials/broker/public.crt
+    encoding: b64
+    content: ${broker_public_crt_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/choria/credentials/issuer/issuer.seed
+    encoding: b64
+    content: ${issuer_seed_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/choria/credentials/issuer/issuer.public
+    encoding: b64
+    content: ${issuer_public_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/choria/credentials/client/plugin-signer.seed
+    encoding: b64
+    content: ${plugin_signer_seed_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/choria/credentials/client/plugin-signer.public
+    encoding: b64
+    content: ${plugin_signer_public_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/choria/credentials/server/provisioning.jwt
+    encoding: b64
+    content: ${provisioning_jwt_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/aaa/aaa.conf
+    encoding: b64
+    content: ${aaa_conf_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/aaa/aaa-choria.conf
+    encoding: b64
+    content: ${aaa_choria_conf_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/aaa/admin.rego
+    encoding: b64
+    content: ${aaa_admin_rego_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/aaa/choria.rego
+    encoding: b64
+    content: ${aaa_choria_rego_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/credentials/chain-signer.seed
+    encoding: b64
+    content: ${aaa_chain_seed_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/aaasvc/credentials/chain-signer.public
+    encoding: b64
+    content: ${aaa_chain_public_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/credentials/chain-signer.jwt
+    encoding: b64
+    content: ${aaa_chain_jwt_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/credentials/request-signer.seed
+    encoding: b64
+    content: ${aaa_request_seed_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/aaasvc/credentials/request-signer.jwt
+    encoding: b64
+    content: ${aaa_request_jwt_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/credentials/signer-service.seed
+    encoding: b64
+    content: ${aaa_signer_seed_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/aaasvc/credentials/signer-service.jwt
+    encoding: b64
+    content: ${aaa_signer_jwt_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/aaasvc/credentials/private.key
+    encoding: b64
+    content: ${aaa_private_key_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/aaasvc/credentials/public.crt
+    encoding: b64
+    content: ${aaa_public_crt_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/choria-provisioner/provisioner/provisioner.yaml
+    encoding: b64
+    content: ${provisioner_yaml_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/choria-provisioner/provisioner/choria.cfg
+    encoding: b64
+    content: ${provisioner_choria_cfg_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/choria-provisioner/provisioner/helper.rb
+    encoding: b64
+    content: ${provisioner_helper_b64}
+    owner: root:root
+    permissions: "0755"
+  - path: /etc/choria-provisioner/credentials/signer.seed
+    encoding: b64
+    content: ${provisioner_signer_seed_b64}
+    owner: root:root
+    permissions: "0600"
+  - path: /etc/choria-provisioner/credentials/signer.jwt
+    encoding: b64
+    content: ${provisioner_signer_jwt_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/containers/systemd/choria-broker.container
+    encoding: b64
+    content: ${quadlet_broker_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/containers/systemd/choria-aaa.container
+    encoding: b64
+    content: ${quadlet_aaa_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/containers/systemd/choria-provisioner.container
+    encoding: b64
+    content: ${quadlet_provisioner_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/containers/systemd/choria-client.container
+    encoding: b64
+    content: ${quadlet_client_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /opt/choria-login-helper/choria-login-helper.go
+    encoding: b64
+    content: ${helper_go_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /opt/choria-login-helper/Makefile
+    encoding: b64
+    content: ${helper_makefile_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /usr/local/bin/choria-mgmt-login.sh
+    encoding: b64
+    content: ${mgmt_login_script_b64}
+    owner: root:root
+    permissions: "0755"
+  - path: /etc/systemd/system/choria-mgmt-login.service
+    encoding: b64
+    content: ${mgmt_login_service_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /usr/local/bin/choria-bootstrap.sh
+    encoding: b64
+    content: ${bootstrap_b64}
+    owner: root:root
+    permissions: "0755"
+
+runcmd:
+  - [ bash, -lc, "/usr/local/bin/choria-bootstrap.sh" ]

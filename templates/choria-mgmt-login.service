@@ -1,0 +1,11 @@
+[Unit]
+Description=Choria AAA login + client ping (one-shot)
+After=network-online.target choria-broker.service choria-aaa.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/choria-mgmt-login.sh
+
+[Install]
+WantedBy=multi-user.target

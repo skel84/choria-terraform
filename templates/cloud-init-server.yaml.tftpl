@@ -1,0 +1,28 @@
+#cloud-config
+hostname: ${hostname}
+fqdn: ${fqdn}
+manage_etc_hosts: false
+package_update: true
+packages:
+  - podman
+  - uidmap
+  - containernetworking-plugins
+write_files:
+  - path: /etc/choria/provisioning.jwt
+    encoding: b64
+    content: ${provisioning_jwt_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /etc/containers/systemd/choria-server.container
+    encoding: b64
+    content: ${quadlet_server_b64}
+    owner: root:root
+    permissions: "0644"
+  - path: /usr/local/bin/choria-bootstrap.sh
+    encoding: b64
+    content: ${bootstrap_b64}
+    owner: root:root
+    permissions: "0755"
+
+runcmd:
+  - [ bash, -lc, "/usr/local/bin/choria-bootstrap.sh" ]

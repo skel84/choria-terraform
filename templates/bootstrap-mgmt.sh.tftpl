@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec > >(tee -a /var/log/choria-bootstrap.log) 2>&1
+
+echo "[choria-bootstrap] management bootstrap starting"
+
+if ! grep -q "# choria-managed" /etc/hosts; then
+  cat <<'HOSTS' >> /etc/hosts
+# choria-managed
+${host_entries}
+# choria-managed-end
+HOSTS
+fi
+
+mkdir -p /var/lib/choria/broker/data
+chmod 700 /var/lib/choria/broker/data
+
+systemctl daemon-reload
+systemctl start choria-broker.service choria-aaa.service choria-provisioner.service
+systemctl start choria-client.service || true
+
+systemctl --no-pager -l status choria-broker.service choria-aaa.service choria-provisioner.service || true
+systemctl --no-pager -l status choria-client.service || true
+
+echo "[choria-bootstrap] management bootstrap complete"

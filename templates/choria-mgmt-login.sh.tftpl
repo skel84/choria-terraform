@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CHORIA_IMAGE="${CHORIA_IMAGE:-registry.choria.io/choria-nightly/choria:nightly}"
+CHORIA_USER="${CHORIA_USER:-admin}"
+CHORIA_PASS="${CHORIA_PASS:-secret}"
+CHORIA_AAA_URL="${CHORIA_AAA_URL:-https://aaa.choria.local:8080/choria/v1/login}"
+CONFIG_DIR="/root/.config/choria"
+HELPER_DIR="/opt/choria-login-helper"
+
+mkdir -p "${CONFIG_DIR}"
+
+if [[ ! -x /usr/local/bin/choria-login-helper ]]; then
+  if [[ -f "${HELPER_DIR}/choria-login-helper.go" ]]; then
+    make -C "${HELPER_DIR}" linux-amd64
+    install -m 0755 "${HELPER_DIR}/choria-login-helper-linux-amd64" /usr/local/bin/choria-login-helper
+  else
+    echo "Missing helper source at ${HELPER_DIR}" >&2
+    exit 1
+  fi
+fi
+
+if [[ ! -f "${CONFIG_DIR}/client.key" ]]; then
+  podman run --rm --user 0:0 -v "${CONFIG_DIR}:/work" "${CHORIA_IMAGE}" jwt keys /work/client.key
+fi
+
+/usr/local/bin/choria-login-helper \
+  -seed "${CONFIG_DIR}/client.key" \
+  -token "${CONFIG_DIR}/client.jwt" \
+  -user "${CHORIA_USER}" \
+  -pass "${CHORIA_PASS}" \
+  -url "${CHORIA_AAA_URL}" \
+  -insecure
+
+cat > "${CONFIG_DIR}/client.conf" <<"CONF"
+loglevel = warn
+plugin.choria.discovery.broadcast.windowed_timeout = true
+plugin.choria.middleware_hosts = broker.choria.local:4222
+plugin.choria.security.request_signer.service = true
+plugin.choria.use_srv = false
+plugin.choria.network.system.user = system
+plugin.choria.network.system.password = system
+
+plugin.security.provider = choria
+plugin.security.choria.token_file = /home/choria/.config/choria/client.jwt
+plugin.security.choria.seed_file = /home/choria/.config/choria/client.key
+
+plugin.choria.services.registry.cache = /home/choria/.config/choria/registry
+CONF
+
+podman run --rm --user 0:0 -e USER=choria \
+  -v "${CONFIG_DIR}:/home/choria/.config/choria" \
+  -v /etc/hosts:/etc/hosts:ro \
+  "${CHORIA_IMAGE}" ping --config /home/choria/.config/choria/client.conf

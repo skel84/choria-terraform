@@ -1,0 +1,20 @@
+[Unit]
+Description=Choria broker (embedded NATS)
+
+[Container]
+Image=${choria_image}
+Network=host
+User=0
+Exec=broker run --config /etc/choria/broker/broker.conf
+Volume=/etc/choria/broker:/etc/choria/broker:ro
+Volume=/etc/choria/credentials/broker:/etc/choria/credentials:ro
+Volume=/var/lib/choria/broker/data:/data
+Volume=/etc/hosts:/etc/hosts:ro
+Pull=always
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

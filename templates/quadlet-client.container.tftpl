@@ -1,0 +1,20 @@
+[Unit]
+Description=Choria client (persistent container)
+
+[Container]
+Image=${choria_image}
+Network=host
+User=0
+Environment=USER=choria
+PodmanArgs=--entrypoint=/bin/bash
+Exec=-lc "sleep infinity"
+Volume=/root/.config/choria:/home/choria/.config/choria
+Volume=/etc/hosts:/etc/hosts:ro
+Pull=always
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

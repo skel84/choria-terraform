@@ -1,0 +1,19 @@
+[Unit]
+Description=Choria AAA service
+
+[Container]
+Image=${aaa_image}
+Network=host
+User=0
+Exec=run --config /etc/aaasvc/aaa/aaa.conf
+Volume=/etc/aaasvc/aaa:/etc/aaasvc/aaa:ro
+Volume=/etc/aaasvc/credentials:/etc/aaasvc/credentials:ro
+Volume=/etc/hosts:/etc/hosts:ro
+Pull=always
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

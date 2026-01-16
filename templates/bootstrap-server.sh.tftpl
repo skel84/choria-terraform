@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec > >(tee -a /var/log/choria-bootstrap.log) 2>&1
+
+echo "[choria-bootstrap] server bootstrap starting"
+
+if ! grep -q "# choria-managed" /etc/hosts; then
+  cat <<'HOSTS' >> /etc/hosts
+# choria-managed
+${host_entries}
+# choria-managed-end
+HOSTS
+fi
+
+mkdir -p /etc/choria /etc/choria/machine
+mkdir -p /var/lib/choria/plugins /var/lib/choria/submission
+mkdir -p /var/spool/choria/executor
+
+systemctl daemon-reload
+systemctl enable --now choria-server.service
+
+systemctl --no-pager -l status choria-server.service || true
+
+echo "[choria-bootstrap] server bootstrap complete"

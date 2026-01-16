@@ -1,0 +1,19 @@
+[Unit]
+Description=Choria provisioner
+
+[Container]
+Image=${provisioner_image}
+Network=host
+User=0
+Exec=--config /etc/choria-provisioner/provisioner/provisioner.yaml --choria-config /etc/choria-provisioner/provisioner/choria.cfg
+Volume=/etc/choria-provisioner/provisioner:/etc/choria-provisioner/provisioner:ro
+Volume=/etc/choria-provisioner/credentials:/etc/choria-provisioner/credentials:ro
+Volume=/etc/hosts:/etc/hosts:ro
+Pull=always
+
+[Service]
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
