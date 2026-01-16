@@ -79,11 +79,8 @@ SSH_KEY=./generated/ssh/id_ed25519 ./scripts/mgmt-login.sh
 ```
 
 The helper source and Makefile live in `terraform/tools`.
-On the management VM, you can also run the one-shot login service:
-
-```sh
-sudo systemctl start choria-mgmt-login.service
-```
+If you want a systemd unit, copy `terraform/templates/choria-mgmt-login.service`
+to `/etc/systemd/system/` on the management VM and enable it manually.
 
 You can also run a Choria client container from your workstation and point it at the broker:
 
@@ -97,11 +94,55 @@ podman run --rm -it \
 
 Replace `<mgmt-private-ip>` with the management node private IP from the outputs.
 
+## CCM hoist test workflow (object store)
+
+This is the exact flow used to get CCM hoist working end-to-end with a manifest
+bundle stored in the Choria broker object store:
+
+```sh
+cd terraform
+set -a; source .env; set +a
+
+./scripts/generate-creds.sh
+tofu init
+tofu apply
+
+# Set up the Choria client config on the management VM.
+./scripts/mgmt-login.sh
+```
+
+If you want a single end-to-end run, use:
+
+```sh
+./scripts/ccm-hoist-e2e.sh
+```
+
+It builds `ccm` + the `choria` CLI, uploads the bundle + data to the broker
+object store, configures the CCM agent on both servers, and confirms the hoist
+data tag.
+
+Then follow the detailed CCM hoist steps in `ccm-hoist/README.md` to:
+
+- Build/install `ccm` on the managed servers.
+- Create the broker object store and upload `ccm-hoist.tgz`.
+- Configure and start the CCM agent.
+- Create the `HOIST` KV bucket and update container tags.
+
+## Gotchas
+
+- Hetzner Cloud `user_data` is limited to 32KB. If you see
+  `Length must be between 0 and 32768`, trim `cloud-init` content
+  (for example, avoid embedding the persistent client container or login
+  helper).
+- `systemctl enable` can fail for quadlet-generated units with
+  `transient or generated`. If this happens, start the server manually:
+  `systemctl start choria-server.service` on each managed node.
+- The management VM no longer runs a persistent `choria-client.service`
+  by default. Use `./scripts/mgmt-login.sh` when you need a CLI config.
+
 ## Notes
 
-- The management VM also runs a persistent client container as `choria-client.service`.
-  You can exec into it with `podman exec -it systemd-choria-client bash` or run
-  `podman exec -it systemd-choria-client choria ping --config /home/choria/.config/choria/client.conf`.
+- CCM hoist tests require the host Podman socket mounted into the server container and `podman.socket` enabled (see `terraform/templates/quadlet-server.container.tftpl`).
 - If you do not use Podman locally, swap `podman` for `docker` in the examples.
 - If `aaa.choria.local` does not resolve on your workstation, add it to `/etc/hosts` or use the management VM public IP with `-insecure`.
 - Hostname resolution is handled via `/etc/hosts` entries on each VM.

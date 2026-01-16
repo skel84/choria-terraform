@@ -17,7 +17,23 @@ mkdir -p /etc/choria /etc/choria/machine
 mkdir -p /var/lib/choria/plugins /var/lib/choria/submission
 mkdir -p /var/spool/choria/executor
 
+cat > /usr/local/bin/choria-server-entrypoint.sh <<'ENTRY'
+#!/usr/bin/env bash
+set -euo pipefail
+
+missing=()
+command -v podman >/dev/null 2>&1 || missing+=("podman")
+command -v jq >/dev/null 2>&1 || missing+=("jq")
+if [ $${#missing[@]} -gt 0 ]; then
+  dnf -y install "$${missing[@]}"
+fi
+
+exec /usr/bin/choria server run --config /etc/choria/server.conf
+ENTRY
+chmod +x /usr/local/bin/choria-server-entrypoint.sh
+
 systemctl daemon-reload
+systemctl enable --now podman.socket
 systemctl enable --now choria-server.service
 
 systemctl --no-pager -l status choria-server.service || true

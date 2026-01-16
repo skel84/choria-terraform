@@ -32,6 +32,12 @@ fi
   -url "${CHORIA_AAA_URL}" \
   -insecure
 
+HOST_CONFIG_DIR="/home/choria/.config/choria"
+install -d -m 0700 "${HOST_CONFIG_DIR}"
+cp "${CONFIG_DIR}/client.jwt" "${HOST_CONFIG_DIR}/client.jwt"
+cp "${CONFIG_DIR}/client.key" "${HOST_CONFIG_DIR}/client.key"
+chmod 600 "${HOST_CONFIG_DIR}/client.jwt" "${HOST_CONFIG_DIR}/client.key"
+
 cat > "${CONFIG_DIR}/client.conf" <<"CONF"
 loglevel = warn
 plugin.choria.discovery.broadcast.windowed_timeout = true

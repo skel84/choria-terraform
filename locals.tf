@@ -45,16 +45,6 @@ locals {
     choria_image    = var.choria_image
   })
 
-  quadlet_client = templatefile("${path.module}/templates/quadlet-client.container.tftpl", {
-    choria_image = var.choria_image
-  })
-
-  mgmt_login_script_b64  = filebase64("${path.module}/templates/choria-mgmt-login.sh.tftpl")
-  mgmt_login_service_b64 = filebase64("${path.module}/templates/choria-mgmt-login.service")
-
-  helper_go_b64       = filebase64("${path.module}/tools/choria-login-helper.go")
-  helper_makefile_b64 = filebase64("${path.module}/tools/Makefile")
-
   bootstrap_mgmt = templatefile("${path.module}/templates/bootstrap-mgmt.sh.tftpl", {
     host_entries = local.host_entries
   })
@@ -97,11 +87,6 @@ locals {
     quadlet_broker_b64           = base64encode(local.quadlet_broker)
     quadlet_aaa_b64              = base64encode(local.quadlet_aaa)
     quadlet_provisioner_b64      = base64encode(local.quadlet_provisioner)
-    quadlet_client_b64           = base64encode(local.quadlet_client)
-    helper_go_b64                = local.helper_go_b64
-    helper_makefile_b64          = local.helper_makefile_b64
-    mgmt_login_script_b64        = local.mgmt_login_script_b64
-    mgmt_login_service_b64       = local.mgmt_login_service_b64
     bootstrap_b64                = base64encode(local.bootstrap_mgmt)
   })
 

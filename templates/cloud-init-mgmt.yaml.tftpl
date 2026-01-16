@@ -7,7 +7,6 @@ packages:
   - podman
   - uidmap
   - containernetworking-plugins
-  - golang-go
 write_files:
   - path: /etc/choria/broker/broker.conf
     encoding: b64
@@ -162,31 +161,6 @@ write_files:
   - path: /etc/containers/systemd/choria-provisioner.container
     encoding: b64
     content: ${quadlet_provisioner_b64}
-    owner: root:root
-    permissions: "0644"
-  - path: /etc/containers/systemd/choria-client.container
-    encoding: b64
-    content: ${quadlet_client_b64}
-    owner: root:root
-    permissions: "0644"
-  - path: /opt/choria-login-helper/choria-login-helper.go
-    encoding: b64
-    content: ${helper_go_b64}
-    owner: root:root
-    permissions: "0644"
-  - path: /opt/choria-login-helper/Makefile
-    encoding: b64
-    content: ${helper_makefile_b64}
-    owner: root:root
-    permissions: "0644"
-  - path: /usr/local/bin/choria-mgmt-login.sh
-    encoding: b64
-    content: ${mgmt_login_script_b64}
-    owner: root:root
-    permissions: "0755"
-  - path: /etc/systemd/system/choria-mgmt-login.service
-    encoding: b64
-    content: ${mgmt_login_service_b64}
     owner: root:root
     permissions: "0644"
   - path: /usr/local/bin/choria-bootstrap.sh

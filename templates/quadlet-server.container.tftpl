@@ -5,11 +5,17 @@ Description=Choria server
 Image=${choria_image}
 Network=host
 User=0
-Exec=server run --config /etc/choria/server.conf
+Environment=CONTAINER_HOST=unix:///run/podman/podman.sock
+Environment=PODMAN_HOST=unix:///run/podman/podman.sock
+Environment=PODMAN_REMOTE=1
+PodmanArgs=--entrypoint=/bin/bash
+Exec=-lc "/usr/local/bin/choria-server-entrypoint.sh"
 Volume=/etc/choria:/etc/choria
 Volume=/etc/choria/machine:/etc/choria/machine
 Volume=/var/lib/choria:/var/lib/choria
 Volume=/var/spool/choria:/var/spool/choria
+Volume=/run/podman/podman.sock:/run/podman/podman.sock
+Volume=/usr/local/bin/choria-server-entrypoint.sh:/usr/local/bin/choria-server-entrypoint.sh:ro
 Volume=/etc/hosts:/etc/hosts:ro
 Pull=always
 
